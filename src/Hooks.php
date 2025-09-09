@@ -78,5 +78,21 @@ class Hooks {
 				}
 			}
 		);
+		add_action(
+			'wpcf7_mail_sent',
+			function ( $contact_form ) {
+			$target_form_id = 465;
+			if ( $contact_form->id() !== $target_form_id ) {
+				return;
+			}
+
+			// Cookie name and value.
+			$cookie_name  = 'download_file';
+			$cookie_value = 'yes';
+			$expire       = time() + 365 * 24 * 60 * 60;
+
+			// Set cookie.
+			setcookie( $cookie_name, $cookie_value, $expire, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), false );
+		});
 	}
 }

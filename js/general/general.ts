@@ -179,6 +179,17 @@ function clickOnFilter(): void {
 	}
 }
 
+function getCookie( name: string ): string | undefined {
+	const matches = document.cookie.match(
+		new RegExp(
+			'(?:^|; )' +
+			name.replace( /([\.$?*|{}\(\)\[\]\\\/\+^])/g, '\\$1' ) +
+			'=([^;]*)'
+		)
+	);
+	return matches ? decodeURIComponent( matches[ 1 ] ) : undefined;
+}
+
 function downloadModal(): void {
 	// Add click event listener to all buttons with 'data-download-btn' attribute
 	document.querySelectorAll<HTMLButtonElement>('[data-download-btn]').forEach((button: HTMLButtonElement) => {
@@ -186,6 +197,16 @@ function downloadModal(): void {
 			e.preventDefault();
 			// get the download link from the button's dataset
 			const currentLink: string | undefined = button.dataset.file;
+
+			// check cookie
+			const hasCookie = getCookie( 'download_file' );
+			if ( hasCookie ) {
+				const anchor = document.createElement( 'a' );
+				anchor.href = currentLink;
+				anchor.download = '';
+				anchor.click();
+				return;
+			}
 
 			// find the download form
 			const form: HTMLFormElement | null = document.querySelector('.download-form-wrapper.popup form.wpcf7-form');
